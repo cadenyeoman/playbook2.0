@@ -1,0 +1,191 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>QB Read Vision</title>
+<style>body{margin:0 auto;max-width:520px;padding:8px;background:#0a0f14;color:#eef;font:15px system-ui;-webkit-user-select:none;user-select:none}
+canvas{width:100%;display:block;border-radius:16px}select,button{font:600 16px system-ui;border-radius:10px;border:1px solid #345;background:#18232f;color:#fff;padding:11px;touch-action:manipulation}
+#top{display:flex;gap:6px;margin-bottom:6px}#s{flex:1}#go{width:100%;margin:8px 0;background:#e8a200;color:#111;font-size:22px;padding:15px;border:0}#go:disabled{opacity:.35}
+#big{display:flex;gap:8px;margin-bottom:8px}#big button{flex:1;padding:24px 0;font-size:26px}#thr{background:#1f9d4a;border:0}#big button:disabled{opacity:.3}#rc{display:flex;gap:5px}#rc button{flex:1;padding:14px 0;font-size:19px}#rc button.on{background:#ffd400;color:#000}#rc button:disabled{opacity:.3}#wrap{position:relative}#rev{position:fixed;inset:0;z-index:9;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px}#rev[hidden]{display:none}#card{position:relative;box-sizing:border-box;width:100%;max-width:480px;max-height:100%;overflow:auto;background:#0f1826;border:1px solid #567;border-radius:16px;padding:16px;line-height:1.35}#card #x{position:absolute;top:10px;right:10px;width:44px;height:44px;margin:0;padding:0}#card h2{padding-right:50px}#away{width:100%;margin-bottom:8px;padding:14px;background:#5a2630;border:0}#away:disabled{opacity:.3}#card h2{margin:0 0 2px;font-size:22px;color:#ffd400}#card h3{margin:10px 0 3px;font-size:14px;color:#8fb4e8}#card p{margin:3px 0}#card div{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #234}#card button{width:100%;margin-top:10px}#t{min-height:3em;color:#b9c7d6}</style>
+<div id=top><select id=s></select><button id=spd>Speed 1x</button></div>
+<div id=wrap><canvas id=c></canvas></div><div id=rev hidden><div id=card></div></div><button id=go>Break huddle</button><div id=big><button id=look>Next read</button><button id=thr>THROW</button></div><button id=away>Throw it away</button><div id=rc></div><p id=t></p>
+<script>const P=[{"name": "Mesh", "tag": "Core pass", "routes": {"X": [[-19, 13], [-12, 21]], "H": [[-5, 4], [16, 5]], "Y": [[4, 6], [-17, 6]], "Z": [[22, 8], [17, 16]], "B": [[12, -2], [20, 1]], "C": [[0, 7]]}, "ball": [["Q", "H", 1.9]], "notes": "H and Y cross close enough to touch hands, Y on top. Keep running against man; settle in open grass against zone.", "read": "Z deep, then crossers, then back in flat.", "best": "Man coverage", "reads": [["Z", "Peek deep. Throw only if he is clearly behind his man."], ["H", "Crossing left to right. Hit him as he clears the traffic."], ["Y", "Crossing right to left, if H is covered."], ["B", "Checkdown in the flat."]]}, {"name": "Smash", "tag": "Core pass", "routes": {"X": [[-22, 6], [-21, 5]], "H": [[-12, 9], [-20, 17]], "Y": [[12, 9], [20, 17]], "Z": [[22, 6], [21, 5]], "B": [[7, 0], [10, 3]], "C": [[0, 9]]}, "ball": [["Q", "Y", 2.4]], "notes": "Outside receivers hitch at 5-6 yards. Slots break to the corner at 10.", "read": "Watch the cornerback: if he sits on the hitch, throw the corner.", "best": "Cover 2", "reads": [["Y", "Corner route. Throw it if the cornerback sits on the hitch."], ["Z", "Hitch. Throw it if the cornerback drops deep."], ["B", "Checkdown."]]}, {"name": "Flood (Sail)", "tag": "Core pass", "routes": {"Z": [[23, 25]], "Y": [[12, 11], [22, 12]], "B": [[14, 0], [22, 2]], "X": [[-22, 8], [-10, 14]], "H": [[-12, 5], [2, 10]], "C": [[-4, 4]]}, "ball": [["Q", "Y", 2.4]], "notes": "Three levels to the right: deep, middle, flat. Z must run hard to pull the corner.", "read": "Deep, then out at 12, then flat.", "best": "Cover 3", "reads": [["Z", "Deep. Take it if he beats the corner."], ["Y", "Out at 12. Your most likely throw."], ["B", "Flat, if the out is covered."]]}, {"name": "Stick", "tag": "Quick game", "routes": {"Y": [[12, 6], [14, 5]], "B": [[13, -2], [21, 2]], "Z": [[22, 24]], "X": [[-22, 5], [-18, 3]], "H": [[-12, 8], [-7, 13]], "C": [[-3, 5]]}, "ball": [["Q", "Y", 1.5]], "notes": "Y stops at 5-6 yards and shows his numbers. Ball comes out on rhythm.", "read": "Read the flat defender: stick or flat.", "best": "3rd and short", "reads": [["Y", "Stick. Throw on rhythm if the flat defender widens."], ["B", "Flat. Throw it if the defender sits on Y."], ["H", "Backside, only if both are covered."]]}, {"name": "Four Verticals", "tag": "Shot play", "routes": {"X": [[-23, 25]], "H": [[-9, 25]], "Y": [[9, 25]], "Z": [[23, 25]], "B": [[9, 0], [10, 4]], "C": [[0, 6]]}, "ball": [["Q", "H", 2.8]], "notes": "Slots stay near the hash and do not drift into the outside lanes.", "read": "One safety: throw away from his eyes. Two safeties: check down.", "best": "Single-high safety", "reads": [["H", "Left seam. Throw away from the safety's eyes."], ["Y", "Right seam, if the safety leans to H."], ["B", "Checkdown, especially against two safeties."]]}, {"name": "Double Slants", "tag": "Quick game", "routes": {"X": [[-22, 3], [-15, 9]], "Z": [[22, 3], [15, 9]], "H": [[-16, 1], [-23, 4]], "Y": [[16, 1], [23, 4]], "C": [[0, 10]], "B": [[5, -1], [6, 4]]}, "ball": [["Q", "X", 1.3]], "notes": "Three hard steps, then cut inside. Slots run to the flats to clear the slant window.", "read": "Pick the side with more cushion.", "best": "Blitz-free man, red zone", "reads": [["X", "Slant, on the side with more cushion."], ["H", "Flat, if a defender jumps inside the slant."], ["B", "Checkdown."]]}, {"name": "Bubble Screen", "tag": "Screen", "routes": {"H": [[-15, -3], [-19, -2], [-17, 6], [-21, 16]], "X": [[-21, 3]], "Y": [[12, 10]], "Z": [[22, 18]], "C": [[3, 8]], "B": [[9, -3]]}, "ball": [["Q", "H", 0.8]], "notes": "H bows back and catches behind the line. X shields his defender without holding or blocking illegally.", "read": "Throw it only if defenders are 6+ yards off or outnumbered.", "best": "Soft coverage", "reads": [["H", "Throw only with soft or outnumbered coverage."], ["C", "If the screen is jumped, look to C."]]}, {"name": "Double Pass", "tag": "Trick", "routes": {"X": [[-22, -6]], "Z": [[22, 8], [20, 25]], "H": [[-8, 8]], "Y": [[12, 6], [2, 14]], "C": [[4, 4]], "B": [[9, -3]]}, "ball": [["Q", "X", 0.8], ["X", "Z", 2.6]], "notes": "First throw MUST go backward. X sells a screen, sets his feet and throws deep to Z. If covered, take the easy gain.", "read": "X looks for Z, then Y.", "best": "Aggressive corners", "reads": [["X", "Throw BACKWARD to X. He becomes the passer."], ["Z", "X looks deep to Z."], ["Y", "X's second choice."]]}, {"name": "QB Throwback", "tag": "Trick", "routes": {"H": [[-12, -6.5]], "Q": [[3, -5], [12, -3], [17, 8], [20, 18]], "X": [[-22, 20]], "Y": [[12, 15], [20, 22]], "Z": [[22, 20]], "C": [[-6, 6]], "B": [[-6, -3]]}, "ball": [["Q", "H", 1.0], ["H", "Q", 2.8]], "notes": "QB throws backward to H, jogs, then sprints up the sideline. QB must be an eligible receiver in your rules.", "read": "H checks QB first, then C.", "best": "Defense that ignores the QB", "reads": [["H", "Throw BACKWARD to H. He becomes the passer."], ["Q", "H looks for the QB up the sideline."], ["C", "H's second choice."]]}, {"name": "Hitch and Go", "tag": "Double move", "routes": {"Z": [[22, 6], [21, 5], [23, 24]], "X": [[-22, 6], [-21, 5]], "H": [[-12, 8], [-18, 12]], "Y": [[12, 10], [5, 17]], "C": [[0, 5]], "B": [[10, 0], [15, 2]]}, "ball": [["Q", "Z", 2.9]], "notes": "Z sells the hitch: stop, turn, show hands, then burst outside. QB pump fakes. Set it up with hitches earlier.", "read": "Z, else back in flat.", "best": "Corners jumping short routes", "reads": [["Z", "Pump the hitch, then throw deep when he gets past."], ["B", "Flat, if the corner does not bite."], ["H", "Backside, if both are covered."]]}, {"name": "Levels", "notes": "Two in-breaking routes at different depths on the left: H at 5 yards, X at 11.", "routes": {"H": [[-12, 5], [2, 5]], "X": [[-22, 10], [-6, 11]], "Y": [[12, 12], [18, 20]], "Z": [[22, 25]], "B": [[8, 1], [14, 3]], "C": [[4, 8]]}, "reads": [["H", "Short in route. Throw it if the underneath defender drops."], ["X", "Behind H. Throw it if a defender jumps the short route."], ["B", "Checkdown to the right."]]}, {"name": "Curl Flat", "notes": "Outside receivers curl at 10-12 yards while slots run to the flats.", "routes": {"X": [[-22, 12], [-21, 10]], "Z": [[22, 12], [21, 10]], "H": [[-18, 2], [-25, 3]], "Y": [[18, 2], [25, 3]], "C": [[0, 6]], "B": [[6, 3]]}, "reads": [["Z", "Curl. Throw it if the flat defender chases Y."], ["Y", "Flat. Throw it if the flat defender stays under the curl."], ["C", "Over the middle if both are covered."]]}, {"name": "Dagger", "notes": "H runs deep to pull the safety away, then X runs the dig into the space.", "routes": {"H": [[-10, 25]], "X": [[-22, 13], [-6, 13]], "Y": [[12, 8], [20, 8]], "Z": [[22, 25]], "B": [[-6, 1], [-13, 2]], "C": [[3, 5]]}, "reads": [["H", "Seam. Throw it only if nobody stays deep over him."], ["X", "Dig behind H. Your main target."], ["B", "Checkdown in the left flat."]]}],B={"X": [-22, 0], "H": [-12, -1], "C": [0, 0], "Y": [12, -1], "Z": [22, 0], "Q": [0, -5], "B": [4, -5]};
+const W=540,H=600,HZ=232,F=430,g=c.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);c.width=W*dpr;c.height=H*dpr;
+P.forEach((p,i)=>s.add(new Option(p.name,i)));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+let ytg=40,down=1,togo=10,score=0,state='huddle',T=0,yaw=0,speed=1,read=0,passer='Q',ball=null,carrier=null,defs=[],rec={},msg='',sub='',over=false,last=0,dead=0,cover='';
+const trick=p=>p.name=='Double Pass'||p.name=='QB Throwback';
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function route(p,n,time){let a=[B[n],...(p.routes[n]||[])],d=time*7;if(p.name=='QB Throwback'&&n=='Q')d=Math.max(0,time-1.2)*7;
+let out=a[a.length-1];for(let i=1;i<a.length;i++){let u=a[i-1],v=a[i],L=dist(u,v);if(d<=L){out=[u[0]+(v[0]-u[0])*d/L,u[1]+(v[1]-u[1])*d/L];break}d-=L}
+let setter=p.name=='Double Pass'&&n=='X'||p.name=='QB Throwback'&&n=='H';
+if(d>0&&a.length>1&&!setter){let u=a[a.length-2],v=a[a.length-1],L=dist(u,v);if(out===v)out=[v[0]+(v[0]-u[0])/L*d*.7,v[1]+(v[1]-u[1])/L*d*.7]}
+return[clamp(out[0],-25.5,25.5),Math.min(out[1],ytg+8)]}
+const CV={man:'man (off coverage)',press:'press man',two:'Cover 2',three:'Cover 3',four:'Cover 4'};let keyed=null;
+function setup(){info=null;rev.hidden=true;let p=P[s.value];T=0;ball=null;carrier=null;passer='Q';read=0;yaw=0;dead=0;rec={};for(let n in B)rec[n]={p:B[n].slice(),v:0,ph:0};
+defs=[];keyed=null;const deep=Math.max(3,Math.min(ytg+7,14));
+// mostly man to man, with one or two players sitting in an area
+const AREAS=[['deep middle',0,deep,14,1],['deep left',-14,deep,13,1],['deep right',14,deep,13,1],['short middle',0,7,9],['left side',-16,5,9],['right side',16,5,9]];
+const zones=Math.random()<.65?1:2,men=['X','H','C','Y','Z','B'];if(zones==2)men.splice(Math.random()<.5?2:4,1);
+for(let n of men){const lev=rnd(-2,2);defs.push({man:n,lev,lag:rnd(.22,.55),cush:rnd(1.5,5),p:[B[n][0]+lev,Math.min(ytg+8,n=='B'?3:rnd(2.5,6.5))],sp:rnd(6,7),ph:0,v:0})}
+const names=[];for(let k=0;k<zones;k++){let[nm,x,y,r,d]=AREAS.splice(Math.random()*AREAS.length|0,1)[0];x+=rnd(-3,3);y=Math.max(2,Math.min(y+rnd(-2,2),ytg+7));names.push(nm);defs.push({home:[x,y],r,deep:d,p:[x,y],sp:rnd(6.1,6.9),ph:0,v:0})}
+cover='man, with a zone player '+names.join(' and one ');
+// often one defender takes away an early read
+if(Math.random()<.35){const r=p.reads.map(q=>q[0]).filter(n=>n!='Q'),n=r[Math.random()<.5?0:Math.min(1,r.length-1)];
+const cand=defs.find(d=>d.man==n)||defs[defs.length-1];cand.key=n;cand.sp=7.3;keyed=n}
+if(p.name=='QB Throwback'&&Math.random()<.6){const d=defs.filter(d=>!d.deep&&!d.key).pop();if(d){d.key='Q';d.sp=7.3;keyed='Q'}}}
+function move(o,to,sp,dt){let d=dist(o.p,to),st=Math.min(d,sp*dt);if(d>.001){o.p=[o.p[0]+(to[0]-o.p[0])*st/d,o.p[1]+(to[1]-o.p[1])*st/d]}o.v=st/(dt||1);o.ph+=st*2.6}
+function defense(p,dt){for(let d of defs){let to,sp=d.sp;
+if(carrier){let q=rec[carrier].p;to=[q[0],q[1]+Math.min(3,dist(d.p,q)*.25)];sp=7.3}
+else if(ball&&!ball.back&&dist(d.p,ball.end)<11&&ball.u*ball.air>.22){to=ball.end;sp=6.3}
+else if(d.key&&T>.1){let q=rec[d.key].p;to=[q[0]*.98,q[1]+.7];sp=7.3}
+else if(d.man){if(T<d.lag)continue;let q=route(p,d.man,T-d.lag);to=[q[0]+d.lev*Math.max(.2,1-T/3),q[1]+Math.max(.2,d.cush-T*1.8)]}
+else{let near=Object.keys(rec).filter(n=>n!=passer&&n!='Q'&&dist(rec[n].p,d.home)<d.r);
+if(d.deep){near.sort((a,b)=>rec[b].p[1]-rec[a].p[1]);let q=near[0]&&rec[near[0]].p;to=q?[q[0],Math.max(d.home[1],q[1]+2)]:d.home}
+else{near.sort((a,b)=>dist(rec[a].p,d.p)-dist(rec[b].p,d.p));let q=near[0]&&rec[near[0]].p;d.a??=rnd(.4,1);to=q?[d.home[0]+(q[0]-d.home[0])*d.a,d.home[1]+(q[1]-d.home[1])*d.a]:d.home}}
+to=[to[0],Math.min(to[1],ytg+9)];move(d,to,sp,dt)}}
+function end(kind,gain,who){state='done';setTimeout(()=>{if(state=='done')review()},0);dead=0;over=false;sub='';
+if(kind=='td'){score+=7;msg='TOUCHDOWN!';sub=who+' takes it in';over=true}
+else if(kind=='int'){msg='INTERCEPTED';sub='New drive';over=true}
+else{gain=Math.round(gain);ytg=clamp(ytg-gain,1,60);togo-=gain;msg=kind=='inc'?'INCOMPLETE':kind=='sack'?'TIME! Too slow':(gain>=0?'+':'')+gain+' YARDS';
+if(togo<=0){down=1;togo=Math.min(10,ytg);sub='FIRST DOWN!'}else if(++down>4){msg='TURNOVER ON DOWNS';over=true;sub='New drive'}else sub=['','1st','2nd','3rd','4th'][down]+' & '+(togo>=ytg?'Goal':togo)}
+t.innerHTML='Defense was <b>'+cover+'</b>.'}
+function throwTo(n){if(state!='live'||ball||carrier||n==passer)return;let p=P[s.value],a=rec[passer].p.slice(),air=.3,e;
+for(let i=0;i<6;i++){e=route(p,n,T+air);air=Math.max(.25,dist(a,e)/22)}
+snapshot(n);ball={from:a,end:e,to:n,air,u:0,back:trick(p)&&passer=='Q'&&e[1]<a[1],h:Math.min(5,dist(a,e)/7)}}
+function arrive(){let n=ball.to,e=rec[n].p,len=dist(ball.from,e);
+if(ball.back){passer=n;ball=null;read=1;return}
+ball=null;if(e[1]>ytg+10)return end('inc',0);
+let near=Math.min(...defs.map(d=>dist(d.p,e))),r=Math.random();if(info)info.near=near;
+if(near<.9){return r<.18?end('int',0):end('inc',0)}
+if(near<1.9&&r<.45)return end('inc',0);
+if(r>.95-(len>25?.15:0))return end('inc',0);
+carrier=n;caught=T}
+let caught=0;
+function coast(dt){let k=Math.max(0,1-dead/1.1);for(let o of[...Object.values(rec),...defs]){let vx=o.vx||0,vy=o.vy||0;o.p=[o.p[0]+vx*k*dt,o.p[1]+vy*k*dt];o.v=Math.hypot(vx,vy)*k;o.ph+=o.v*dt*2.6}}
+function step(dt){let p=P[s.value];if(state=='done'){dead+=dt;coast(dt);return}if(state!='live')return;T+=dt;
+let before=[...Object.values(rec),...defs].map(o=>[o,o.p]);
+for(let n in B){let o=rec[n];if(n==carrier)move(o,[o.p[0]*.98,o.p[1]+9],6.9,dt);else{let q=route(p,n,T),d=dist(o.p,q);o.p=q;o.v=d/dt;o.ph+=d*2.6}}
+defense(p,dt);for(let[o,a]of before){o.vx=(o.p[0]-a[0])/dt;o.vy=(o.p[1]-a[1])/dt}
+if(ball){ball.u+=dt/ball.air;if(ball.u>=1)arrive()}
+else if(carrier){let q=rec[carrier].p;if(q[1]>=ytg)end('td',ytg,carrier);else if(T-caught>.55&&defs.some(d=>dist(d.p,q)<.9)||q[1]>30&&T>9)end('gain',q[1],carrier)}
+else if(T>(trick(p)?5:4.2))end('sack',0)}
+let info=null;
+const sep=n=>Math.min(...defs.map(d=>dist(d.p,rec[n].p)));
+const grade=v=>v>=2.5?['open','#5dff7a']:v>=1.6?['tight','#ffd400']:['covered','#ff6b6b'];
+function snapshot(n){const p=P[s.value],m={};for(let k in rec)if(k!=passer)m[k]=sep(k);info={to:n,T,passer,sep:m}}
+function review(){const p=P[s.value];if(!info)snapshot(null);const i=info,names=p.reads.map(r=>r[0]).filter(n=>n in i.sep),open=names.find(n=>i.sep[n]>=2.5),best=Object.keys(i.sep).sort((a,b)=>i.sep[b]-i.sep[a])[0],num=p.reads.findIndex(r=>r[0]==i.to);
+const tips=[];
+if(i.away)tips.push(open?'Throwing it away was safe, but '+open+' was open.':'Smart throwaway. Nobody in your reads was open.');
+else if(!i.to)tips.push('You held it too long. If your first two reads are covered, get to the last read right away.');
+else{if(num<0)tips.push(i.to+' is not in the read order for this play. Start with '+p.reads[0][0]+'.');
+if(open&&open!=i.to&&p.reads.findIndex(r=>r[0]==open)<(num<0?9:num))tips.push('You passed over '+open+', an earlier read who was open.');
+if(i.sep[i.to]<1.6)tips.push(i.to+' was covered when you threw. Move to the next read instead of forcing it.');
+else if(open==i.to)tips.push('Great decision: you took the first open man in your progression.');
+else if(i.sep[i.to]>=2.5)tips.push('Good choice, '+i.to+' was open.');
+else tips.push('Tight window. It can work, but expect some incompletions.')}
+if(i.to&&!open&&best!=i.to&&i.sep[best]>=2.5)tips.push('Nobody in the read order was clearly open, but '+best+' was.');
+if(i.to&&i.near!==undefined)tips.push('When the ball got there, the closest defender was '+i.near.toFixed(1)+' yd away.'+(i.near<1.9&&i.sep[i.to]>=2.5?' He broke on the throw, so get it out on time.':''));
+if(keyed)tips.push('A defender was keyed on '+keyed+' this play, so be ready to move off him.');
+tips.push('Against man, crossing routes and double moves work best. Watch for the zone player sitting in his area.');
+const rows=names.map((n,k)=>{const[w,c]=grade(i.sep[n]);return'<div><span>'+(p.reads.findIndex(r=>r[0]==n)+1)+'. '+n+(n==i.to?' (your throw)':'')+'</span><b style="color:'+c+'">'+w+' '+i.sep[n].toFixed(1)+' yd</b></div>'}).join('');
+card.innerHTML='<button id=x aria-label=Close onclick="rev.hidden=true">✕</button><h2>'+msg+'</h2><p>'+(sub||'')+'</p><p>'+p.name+' vs <b>'+cover+'</b>'+(i.to?', thrown at '+i.T.toFixed(1)+' s':'')+'</p><h3>YOUR READS '+(i.to||i.away?'WHEN YOU THREW':'WHEN TIME RAN OUT')+'</h3>'+rows+'<h3>FEEDBACK</h3>'+tips.map(x=>'<p>• '+x+'</p>').join('')+'<button onclick="rev.hidden=true">Close</button>';rev.hidden=false;card.style.pointerEvents='none';setTimeout(()=>card.style.pointerEvents='',600)}
+/* drawing */
+const cs=(x,y)=>{let dx=x-cam[0],dy=y-cam[1];return[dx*Math.cos(yaw)-dy*Math.sin(yaw),dx*Math.sin(yaw)+dy*Math.cos(yaw)]};
+let cam=[0,-5];
+const sp=(r,f,z)=>[270+F*r/f,HZ+F*(2.1-z)/f];
+function poly(pts,col){let v=pts.map(q=>cs(...q)),o=[];for(let i=0;i<v.length;i++){let a=v[i],b=v[(i+1)%v.length];if(a[1]>=.8)o.push(a);if((a[1]>=.8)!=(b[1]>=.8)){let k=(.8-a[1])/(b[1]-a[1]);o.push([a[0]+(b[0]-a[0])*k,.8])}}
+if(o.length<3)return;g.fillStyle=col;g.beginPath();o.forEach((q,i)=>{let s=sp(q[0],q[1],0);i?g.lineTo(...s):g.moveTo(...s)});g.fill()}
+const rect=(x1,y1,x2,y2,col)=>poly([[x1,y1],[x2,y1],[x2,y2],[x1,y2]],col);
+const sky=document.createElement('canvas');sky.width=2702;sky.height=HZ;{let k=sky.getContext('2d'),gr=k.createLinearGradient(0,0,0,HZ);gr.addColorStop(0,'#050a1c');gr.addColorStop(1,'#2b4a7a');k.fillStyle=gr;k.fillRect(0,0,2702,HZ);
+k.fillStyle='#1a2030';k.fillRect(0,HZ-78,2702,78);const col=['#e8e8e8','#d33','#fc3','#48c','#999','#c96'];
+for(let row=0;row<11;row++)for(let x=0;x<2702;x+=7){k.fillStyle=col[Math.random()*6|0];k.globalAlpha=rnd(.35,.85);k.beginPath();k.arc(x+rnd(-2,2),HZ-70+row*5.5,2.3,0,7);k.fill()}
+k.globalAlpha=1;k.fillStyle='#c8102e';k.fillRect(0,HZ-10,2702,10);k.fillStyle='#fff';k.font='bold 8px sans-serif';for(let x=40;x<2702;x+=170)k.fillText('7 ON 7',x,HZ-2);
+for(let x=180;x<2702;x+=450){k.fillStyle='#555f70';k.fillRect(x,50,5,HZ-128);let q=k.createRadialGradient(x+2,45,3,x+2,45,75);q.addColorStop(0,'#fff');q.addColorStop(.12,'#fffbd0cc');q.addColorStop(1,'#fff0');k.fillStyle=q;k.fillRect(x-75,0,155,125);k.fillStyle='#fff';for(let i=0;i<10;i++)k.fillRect(x-22+(i%5)*10,38+(i/5|0)*9,7,6)}}
+const GW=405,GH=276,gc=document.createElement('canvas');gc.width=GW;gc.height=GH;const gx=gc.getContext('2d'),gi=gx.createImageData(GW,GH),gd=gi.data;
+const NZ=new Float32Array(65536);for(let i=0;i<65536;i++)NZ[i]=Math.random()-.5;
+function ground(){const co=Math.cos(yaw),si=Math.sin(yaw);let i=0;for(let j=0;j<GH;j++){const sy=(j+.5)/.75,f=F*2.1/sy,fog=clamp((f-18)/90,0,.62),det=clamp(1.5-f/16,0,1),dr=f/(F*.75);let r=(-270)*f/F;
+for(let k=0;k<GW;k++,r+=dr){const x=cam[0]+r*co+f*si,y=cam[1]-r*si+f*co;
+const n=NZ[((x*23)&255)|(((y*23)&255)<<8)]*det*42+NZ[((x*5+90)&255)|(((y*5+40)&255)<<8)]*18+NZ[((x*.9)&255)|(((y*.9)&255)<<8)]*14;
+let R=52,G=104,B_=40;if(y>=ytg&&y<ytg+10&&Math.abs(x)<27){R=128;G=22;B_=40}else if(Math.floor((y-ytg+500)/5)&1){R=63;G=122;B_=47}
+if(x>27.4||x<-27.4||y>ytg+10){R=38;G=72;B_=34}
+const lit=(1.08-Math.min(.3,Math.abs(x)*.008))*(1-fog);
+gd[i++]=(R+n*.7)*lit+60*fog;gd[i++]=(G+n)*lit+78*fog;gd[i++]=(B_+n*.5)*lit+100*fog;gd[i++]=255}}
+gx.putImageData(gi,0,0);g.drawImage(gc,0,HZ,W,H-HZ)}
+{let m=document.createElement('canvas');m.width=1100;m.height=95;m.getContext('2d').drawImage(sky,0,HZ-78,2702,68,0,0,1100,95);let k=sky.getContext('2d');k.globalAlpha=.85;k.drawImage(m,0,0,1100,95,0,HZ-78,2702,68);k.fillStyle='#08102266';k.globalAlpha=1;k.fillRect(0,HZ-78,2702,68)}
+function field(){let off=((yaw*F)%2702+2702)%2702;for(let x=-off;x<W;x+=2702)g.drawImage(sky,x,0);ground();let goal=ytg;for(let y=goal%5-20;y<=goal+10;y+=5)rect(-27,y-.07,27,y+.07,'#ffffffb0');
+for(let y=goal%1-10;y<30;y+=1){if(y>goal)break;for(let x of[-8,8])rect(x-.35,y-.04,x+.35,y+.04,'#fff9')}
+rect(-27,goal-.2,27,goal+.2,'#fff');rect(-27.4,-20,-27,goal+10,'#fff');rect(27,-20,27.4,goal+10,'#fff');
+for(let n=10;n<=50;n+=10){let y=goal-n;for(let x of[-20,20]){let[r,f]=cs(x,y);if(f>4&&f<60){let q=sp(r,f,0);g.save();g.translate(...q);g.scale(1,.45);g.fillStyle='#ffffffcc';g.textAlign='center';g.font='bold '+(F*1.8/f)+'px Impact,sans-serif';g.fillText(n,0,0);g.restore()}}}
+rect(-27,-.18,27,.18,'#1e90ff');if(togo<ytg)rect(-27,togo-.22,27,togo+.22,'#ffd400')}
+function post(x,y,z1,z2,col,w){let[r,f]=cs(x,y);if(f<1)return;let a=sp(r,f,z1),b=sp(r,f,z2);g.strokeStyle=col;g.lineWidth=w*F/f;g.lineCap='round';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}
+function marker(x,y,label,col){let[r,f]=cs(x,y);if(f<1)return;post(x,y,0,1.7,'#ddd',.08);let q=sp(r,f,2.1),u=F/f,w=Math.max(18,.9*u);g.fillStyle=col;g.fillRect(q[0]-w/2,q[1]-w/2,w,w);g.fillStyle='#000';g.textAlign='center';g.font='bold '+w*.75+'px sans-serif';g.fillText(label,q[0],q[1]+w*.27)}
+function goalposts(){let y=ytg+10,[r,f]=cs(0,y);if(f<2)return;const L=(a,b)=>{let[r1,f1]=cs(a[0],y),[r2,f2]=cs(b[0],y);if(f1<1||f2<1)return;g.strokeStyle='#ffd21f';g.lineWidth=Math.max(2,.25*F/f1);g.beginPath();g.moveTo(...sp(r1,f1,a[1]));g.lineTo(...sp(r2,f2,b[1]));g.stroke()};L([0,0],[0,3.3]);L([-3,3.3],[3,3.3]);L([-3,3.3],[-3,8]);L([3,3.3],[3,8])}
+function cap(a,b,wa,wb,c1,c2){const an=Math.atan2(b[1]-a[1],b[0]-a[0]),nx=-Math.sin(an),ny=Math.cos(an),w=Math.max(wa,wb)/2,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,s=nx*-.6+ny*-.8>0?1:-1;
+const gr=g.createLinearGradient(mx+nx*w*s,my+ny*w*s,mx-nx*w*s,my-ny*w*s);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.beginPath();g.arc(a[0],a[1],wa/2,an+Math.PI/2,an-Math.PI/2);g.arc(b[0],b[1],wb/2,an-Math.PI/2,an+Math.PI/2);g.fill()}
+function player(m){let[r0,f0]=cs(...m.p);if(f0<1.2)return;
+let last=m.o.hd,vx=m.p[0]-(m.o.lx??m.p[0]),vy=m.p[1]-(m.o.ly??m.p[1]),want;
+if(Math.hypot(vx,vy)>.012){want=Math.atan2(vx,vy);m.o.lx=m.p[0];m.o.ly=m.p[1]}else{if(m.o.lx===undefined){m.o.lx=m.p[0];m.o.ly=m.p[1]}want=m.v>1?last??0:m.def?Math.atan2(cam[0]-m.p[0],cam[1]-m.p[1]):0;if(m.cat||m.on&&state=='live'&&m.v<1)want=Math.atan2(cam[0]-m.p[0],cam[1]-m.p[1])}
+if(last===undefined)last=want;m.o.hd=last+Math.atan2(Math.sin(want-last),Math.cos(want-last))*.2;
+const hd=m.o.hd,fx=Math.sin(hd),fy=Math.cos(hd),run=clamp(m.v/5,0,1),ph=m.ph*.62,bob=Math.abs(Math.sin(ph))*.07*run,lean=.2*run;
+const J=(side,fwd,z)=>{const x=m.p[0]+fy*side+fx*fwd,y=m.p[1]-fx*side+fy*fwd,[r,f]=cs(x,y),ff=Math.max(.9,f),q=sp(r,ff,z+(z>.2?bob:0));return[q[0],q[1],F/ff,f]};
+const jersey=m.def?['#a3122a','#3d040e']:['#f1f2f4','#8d97a8'],pant=m.def?['#d9dbe0','#6f7480']:['#23355f','#080f22'],skin=['#b07a55','#4f301d'],sock=['#e4e6ea','#777d88'];
+const shadow=sp(r0,f0,0),u0=F/f0;for(let[ox,w,a]of[[0,.55,.35],[.7,.95,.16],[-.7,.95,.16]]){g.fillStyle='rgba(0,0,0,'+a+')';g.beginPath();g.ellipse(shadow[0]+ox*u0*.6,shadow[1],w*u0,.11*u0,0,0,7);g.fill()}
+if(m.on){g.strokeStyle='#ffd400cc';g.lineWidth=Math.max(2,.07*u0);g.beginPath();g.ellipse(shadow[0],shadow[1],.8*u0,.23*u0,0,0,7);g.stroke()}
+const parts=[],add=(a,b,wa,wb,c)=>parts.push({d:(a[3]+b[3])/2,f:()=>cap(a,b,wa*a[2],wb*b[2],c[0],c[1])});
+const hip=[],sh=[];
+for(let k of[-1,1]){const th=Math.sin(ph)*k*.85*run+.04,bend=run*(.25+1.25*Math.max(0,Math.cos(ph)*k))+.08,H_=J(k*.12,0,.98),kf=Math.sin(th)*.46,kz=.98-Math.cos(th)*.46,K=J(k*(.15+.03*(1-run)),kf,kz),sa=th-bend,af=kf+Math.sin(sa)*.47,az=Math.max(.09,kz-Math.cos(sa)*.47),A=J(k*(.17+.04*(1-run)),af,az),T_=J(k*(.18+.04*(1-run)),af+.2,Math.max(.05,az-.05));
+hip.push(H_);add(H_,K,.21,.14,pant);add(K,[(K[0]+A[0])/2,(K[1]+A[1])/2,(K[2]+A[2])/2,(K[3]+A[3])/2],.14,.13,skin);add([(K[0]+A[0])/2,(K[1]+A[1])/2,(K[2]+A[2])/2,(K[3]+A[3])/2],A,.14,.09,sock);add(A,T_,.11,.09,['#3a3a40','#050506']);
+const S=J(k*.25,lean,1.52);sh.push(S);let E,Hn;if(m.cat){E=J(k*.3,.3,1.55);Hn=J(k*.1,.42,1.95)}else{const sw=-Math.sin(ph)*k*.9*run,ef=lean+Math.sin(sw)*.3,ez=1.52-Math.cos(sw)*.3;E=J(k*.34,ef,ez);const fa=sw+.35+1.1*run;Hn=J(k*.33,ef+Math.sin(fa)*.28,ez-Math.cos(fa)*.28)}
+add(S,E,.19,.11,jersey);add(E,Hn,.11,.075,skin);add(Hn,Hn,.1,.1,m.def?['#2b2b30','#000']:['#d8d8de','#55555c'])}
+const pel=J(0,0,1.02),chest=J(0,lean*.9,1.42),neck=J(0,lean*1.1,1.62),head=J(0,lean*1.25+.02,1.78),face=J(0,lean*1.25+.15,1.74);
+parts.push({d:chest[3],f:()=>{const u=chest[2],gr=g.createLinearGradient(chest[0]-.36*u,chest[1]-.2*u,chest[0]+.36*u,chest[1]+.2*u);gr.addColorStop(0,jersey[0]);gr.addColorStop(1,jersey[1]);g.fillStyle=gr;
+let l=sh[0][0]<sh[1][0]?0:1,L_=sh[l],R_=sh[1-l],hl=hip[0][0]<hip[1][0]?0:1,hL=hip[hl],hR=hip[1-hl],mid=(L_[0]+R_[0])/2,hw=Math.max((R_[0]-L_[0])/2,.17*u),wm=(hL[0]+hR[0])/2,ww=Math.max((hR[0]-hL[0])/2,.12*u);
+g.beginPath();g.moveTo(mid-hw-.06*u,L_[1]+.02*u);g.quadraticCurveTo(mid-hw,L_[1]-.17*u,neck[0],neck[1]);g.quadraticCurveTo(mid+hw,R_[1]-.17*u,mid+hw+.06*u,R_[1]+.02*u);g.quadraticCurveTo(mid+hw*.75,chest[1]+.1*u,wm+ww+.04*u,pel[1]);g.lineTo(wm-ww-.04*u,pel[1]);g.quadraticCurveTo(mid-hw*.75,chest[1]+.1*u,mid-hw-.06*u,L_[1]+.02*u);g.fill();
+g.strokeStyle='#0006';g.lineWidth=.05*u;g.beginPath();g.moveTo(wm-ww,pel[1]);g.lineTo(wm+ww,pel[1]);g.stroke();
+if(!m.def){g.fillStyle='#14234a';g.textAlign='center';g.font='bold '+.3*u+'px Impact,sans-serif';g.fillText(m.n,chest[0],chest[1]+.08*u)}}});
+add(neck,head,.13,.11,skin);
+parts.push({d:head[3]-.05,f:()=>{const u=head[2],R=.165*u,x=head[0],y=head[1],c=m.def?['#f0f1f4','#8b909c','#2a2e38']:['#6f86c4','#1b2c60','#050a1c'],gr=g.createRadialGradient(x-R*.4,y-R*.5,R*.05,x,y,R*1.1);gr.addColorStop(0,c[0]);gr.addColorStop(.45,c[1]);gr.addColorStop(1,c[2]);g.fillStyle=gr;g.beginPath();g.ellipse(x,y,R,R*1.05,0,0,7);g.fill();
+if(face[3]<head[3]+.03){g.fillStyle=skin[1];g.beginPath();g.ellipse(face[0],face[1],R*.55,R*.5,0,0,7);g.fill();g.strokeStyle='#b9bec8';g.lineWidth=Math.max(.7,R*.11);for(let o of[.05,.42]){g.beginPath();g.moveTo(face[0]-R*.68,face[1]+R*o);g.quadraticCurveTo(face[0],face[1]+R*(o+.22),face[0]+R*.68,face[1]+R*o);g.stroke()}g.beginPath();g.moveTo(face[0],face[1]+R*.1);g.lineTo(face[0],face[1]+R*.55);g.stroke()}
+g.fillStyle='#fff9';g.beginPath();g.ellipse(x-R*.38,y-R*.52,R*.2,R*.11,-.6,0,7);g.fill()}});
+parts.sort((a,b)=>b.d-a.d).forEach(q=>q.f());
+if(!m.def){const t_=J(0,0,2.25),z=clamp(.34*u0,12,19);g.textAlign='center';g.font='bold '+z+'px sans-serif';g.lineWidth=3;g.strokeStyle='#000c';g.strokeText(m.n,t_[0],t_[1]);g.fillStyle=m.on?'#ffd400':'#fff';g.fillText(m.n,t_[0],t_[1])}}
+function football(x,y,rx,spin){g.save();g.translate(x,y);g.rotate(-.35);let gr=g.createRadialGradient(-rx*.3,-rx*.3,1,0,0,rx);gr.addColorStop(0,'#b5652a');gr.addColorStop(1,'#4a2208');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,rx,rx*.58,0,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=Math.max(1,rx*.07);let o=Math.sin(spin)*rx*.25;g.beginPath();g.moveTo(-rx*.35,o);g.lineTo(rx*.35,o);for(let i=-2;i<3;i++){g.moveTo(i*rx*.13,o-rx*.1);g.lineTo(i*rx*.13,o+rx*.1)}g.stroke();g.restore()}
+function helmet(){let gr=g.createLinearGradient(0,0,0,110);gr.addColorStop(0,'#04070f');gr.addColorStop(1,'#1c3370');g.fillStyle=gr;g.beginPath();g.moveTo(0,0);g.lineTo(W,0);g.lineTo(W,92);g.quadraticCurveTo(270,22,0,92);g.fill();
+for(let[w,col]of[[13,'#2a2f38'],[4,'#aab4c4']]){g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(-5,462);g.quadraticCurveTo(270,530,545,462);g.moveTo(-5,110);g.quadraticCurveTo(14,300,40,480);g.moveTo(545,110);g.quadraticCurveTo(526,300,500,480);g.stroke()}}
+function hud(){g.fillStyle='#000c';g.fillRect(70,8,400,40);g.textAlign='center';g.font='bold 17px sans-serif';g.fillStyle='#ffd400';g.fillText('SCORE '+score+'   |   '+['','1ST','2ND','3RD','4TH'][Math.min(down,4)]+' & '+(togo>=ytg?'GOAL':togo)+'   |   '+ytg+' TO GO',270,34);
+if(state=='live'){let left=Math.max(0,(trick(P[s.value])?5:4.2)-T);if(!carrier){g.fillStyle=left<1.2?'#ff4b4b':'#fff';g.font='bold 30px monospace';g.fillText(left.toFixed(1),270,80)}}}
+function huddle(p){g.fillStyle='#10301a';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='center';g.font='bold 27px sans-serif';g.fillText(p.name.toUpperCase(),270,82);g.fillStyle='#f6f2e6';g.fillRect(20,98,500,380);
+const M=q=>[270+q[0]*10,395-q[1]*10.6];g.strokeStyle='#d5d0c0';g.lineWidth=1;for(let y=-5;y<=25;y+=5){g.beginPath();g.moveTo(20,M([0,y])[1]);g.lineTo(520,M([0,y])[1]);g.stroke()}
+const H2=(y,col)=>{if(y>27)return;g.strokeStyle=col;g.lineWidth=4;g.beginPath();g.moveTo(20,M([0,y])[1]);g.lineTo(520,M([0,y])[1]);g.stroke()};H2(0,'#1e90ff');if(togo<ytg)H2(togo,'#e6b800');H2(ytg,'#c8102e');
+for(let n in B){let pts=[B[n],...(p.routes[n]||[])].map(q=>M([q[0],Math.min(q[1],ytg+8)])),i=p.reads.findIndex(r=>r[0]==n);g.strokeStyle=i==0?'#d97700':'#222';g.lineWidth=i<0?2:3.5;g.beginPath();pts.forEach((q,j)=>j?g.lineTo(...q):g.moveTo(...q));g.stroke();
+if(pts.length>1){let[a,b]=pts.slice(-2),an=Math.atan2(b[1]-a[1],b[0]-a[0]);g.beginPath();for(let d of[2.6,-2.6]){g.moveTo(...b);g.lineTo(b[0]+10*Math.cos(an+d),b[1]+10*Math.sin(an+d))}g.stroke()}}
+for(let n in B){let[x,y]=M(B[n]);g.fillStyle='#1a2659';g.beginPath();g.arc(x,y,12,0,7);g.fill();g.fillStyle='#fff';g.font='bold 13px sans-serif';g.fillText(n,x,y+5)}
+g.fillStyle='#ffd400';g.font='bold 17px sans-serif';g.fillText('Reads: '+p.reads.map((r,i)=>(i+1)+'. '+r[0]).join('   '),270,497);
+for(let[x,y]of[[50,560],[160,535],[270,522],[380,535],[490,560]]){g.fillStyle='#e9edf5';g.beginPath();g.ellipse(x,y+80,60,55,0,0,7);g.fill();let q=g.createRadialGradient(x-10,y,3,x,y+12,34);q.addColorStop(0,'#6d8be0');q.addColorStop(1,'#0c1a45');g.fillStyle=q;g.beginPath();g.arc(x,y+12,31,0,7);g.fill()}hud()}
+function draw(dt){let p=P[s.value],r=p.reads[read];g.setTransform(dpr,0,0,dpr,0,0);
+if(state=='huddle')return huddle(p);
+cam=carrier?cam:rec[passer].p;
+let tg=carrier?rec[carrier].p:ball?rec[ball.to].p:rec[r[0]].p,want=Math.atan2(tg[0]-cam[0],tg[1]-cam[1]);want=clamp(want,-1.45,1.45);yaw+=(want-yaw)*(1-Math.exp(-dt*6));
+field();goalposts();
+let list=[];for(let n in B)if(n!=passer||carrier&&n!=passer){let o=rec[n];list.push({o,p:o.p,v:o.v,ph:o.ph,n,on:n==(carrier||(ball?ball.to:r[0])),cat:ball&&ball.to==n&&ball.u>.6})}
+defs.forEach(d=>list.push({o:d,p:d.p,v:state=='live'?d.v:0,ph:d.ph,def:1}));
+list.sort((a,b)=>cs(...b.p)[1]-cs(...a.p)[1]);
+for(let x of[-27.8,27.8]){marker(x,0,down,'#ff7a00');if(togo<ytg)marker(x,togo,'1st','#ffd400')}
+list.forEach(player);
+if(carrier){let[r,f]=cs(...rec[carrier].p);if(f>1.2){let q=sp(r,f,1.25);football(q[0]+.28*F/f,q[1],clamp(.19*F/f,4,40),0)}}
+if(ball){let u=Math.min(1,ball.u),e=rec[ball.to].p,a=ball.from,[rr,f]=cs(a[0]+(e[0]-a[0])*u,a[1]+(e[1]-a[1])*u),z=1.9+4*u*(1-u)*ball.h;if(f>.8){let q=sp(rr,f,z);football(q[0],q[1],clamp(.3*F/f,6,60),T*30)}}
+else if(!carrier&&state!='done'){for(let k of[-1,1])cap([270+k*150,640],[270+k*66,577],86,46,'#b58060','#4a2c1b');football(270,552,76,0);
+for(let k of[-1,1]){cap([270+k*86,588],[270+k*66,568],50,42,'#3a3d46','#08090c');for(let i=0;i<4;i++)cap([270+k*(74-i*3),548+i*13],[270+k*(34-i*2),534+i*15],15,11,'#4a4e58','#0b0c10')}}
+helmet();hud();
+if(state=='done'&&dead>.25){g.fillStyle='#000c';g.fillRect(0,250,W,110);g.textAlign='center';g.fillStyle=/TOUCH|^\+/.test(msg)?'#5dff7a':'#fff';g.font='bold 40px Impact,sans-serif';g.fillText(msg,270,300);g.fillStyle='#ffd400';g.font='bold 24px sans-serif';g.fillText(sub,270,340)}}
+/* controls */
+const btn={};['X','H','C','Y','Z','B','Q'].forEach(n=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>throwTo(n);rc.appendChild(b);btn[n]=b});
+let ui='';function sync(){let p=P[s.value],k=[state,s.value,read,passer,!!ball,!!carrier].join();if(k==ui)return;ui=k;
+go.textContent={huddle:'Break huddle',set:'SNAP',live:'Play is live',done:over?'New drive':'Next play'}[state];go.disabled=state=='live';away.disabled=state!='live'||!!ball||!!carrier;thr.disabled=state!='live'||!!ball||!!carrier||p.reads[read][0]==passer;look.disabled=state!='set'&&state!='live';s.disabled=state=='live';
+for(let n in btn){btn[n].disabled=state!='live'||!!ball||!!carrier||n==passer;btn[n].style.display=n=='Q'&&passer=='Q'?'none':'';btn[n].className=n==p.reads[read][0]&&state!='huddle'?'on':''}
+if(state!='done'){let r=p.reads[read];t.innerHTML=state=='huddle'?p.notes:'<b>'+(passer!='Q'?'You are now '+passer+'. ':'')+'Read '+(read+1)+', '+r[0]+':</b> '+r[1]}}
+away.onclick=()=>{if(state!='live'||ball||carrier)return;snapshot(null);info.away=true;end('inc',0);if(!over)msg='THREW IT AWAY'};
+thr.onclick=()=>throwTo(P[s.value].reads[read][0]);
+go.onclick=()=>{if(state=='huddle'){setup();state='set'}else if(state=='set'){state='live';T=0}else if(state=='done'){if(over){ytg=40;down=1;togo=10;if(msg!='TOUCHDOWN!')score=0}state='huddle';rev.hidden=true}};
+look.onclick=()=>{let n=P[s.value].reads.length;if(state=='set'||state=='live'){read=(read+1)%n;if(passer!='Q'&&read==0)read=1}};
+spd.onclick=()=>{speed=speed==1?1.5:speed==1.5?.5:1;spd.textContent='Speed '+speed+'x'};
+s.onchange=()=>{if(state=='done'&&over){ytg=40;down=1;togo=10;if(msg!='TOUCHDOWN!')score=0;over=false}if(state!='live'){rev.hidden=true;state='huddle';ui=''}};
+function loop(now){let dt=clamp((now-last)/1000||0,0,.05);last=now;if(dt>0)step(dt*speed);draw(dt);sync();requestAnimationFrame(loop)}
+requestAnimationFrame(loop)</script>
